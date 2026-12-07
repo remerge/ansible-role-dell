@@ -33,16 +33,24 @@ jobs:
         # https://github.com/actions/checkout/releases
         uses: actions/checkout@v7.0.1
 
+      # Workflows that Dependabot triggers receive no Actions secrets, so
+      # DEPLOY_USER_SSH_KEY is empty there. Dependabot runs skip the SSH setup
+      # and fetch over HTTPS, which works for every public dependency.
       - name: Setup SSH agent
+        if: "${{ github.actor != 'dependabot[bot]' }}"
         # https://github.com/webfactory/ssh-agent/releases
-        uses: webfactory/ssh-agent@v0.10.0
+        uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
         with:
           ssh-private-key: "${{ secrets.DEPLOY_USER_SSH_KEY }}"
 
-      - name: Setup Git
+      - name: Setup Git over SSH
+        if: "${{ github.actor != 'dependabot[bot]' }}"
         run: |
           curl -f -sL --retry 5 --retry-delay 1 https://api.github.com/meta | jq -r '"github.com "+.ssh_keys[]' >> ~/.ssh/known_hosts
           git config --global url."git@github.com:".insteadOf "https://github.com/"
+
+      - name: Setup Git
+        run: |
           git config --global advice.detachedHead false
 
       - name: Setup Python
@@ -52,7 +60,7 @@ jobs:
 
       - name: Install uv
         # https://github.com/astral-sh/setup-uv/releases
-        uses: astral-sh/setup-uv@v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
 
@@ -60,11 +68,11 @@ jobs:
         # https://github.com/actions/setup-node/releases
         uses: actions/setup-node@v7.1.0
         with:
-          node-version: "24.20.0"
+          node-version: "24.23.0"
 
       - name: Load envrc
         # https://github.com/HatsuneMiku3939/direnv-action/releases
-        uses: HatsuneMiku3939/direnv-action@v1.4.9
+        uses: HatsuneMiku3939/direnv-action@be141d0ba5b8fecd849a166ff5a9e0b482582175 # v1.4.11
 
       - name: Install project dependencies
         run: make install
@@ -75,4 +83,4 @@ jobs:
 
       - name: Run pre-commit checks
         # https://github.com/pre-commit/action/releases
-        uses: pre-commit/action@v3.0.1
+        uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
