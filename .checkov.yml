@@ -34,3 +34,7 @@ skip-check:
   - CKV_SECRET_6
   # allow usage of default namespace in kubernetes
   - CKV_K8S_21
+  # Ansible blocks without rescue: a failed task should stop the run. Inline
+  # skips cannot work, since checkov 3.4.6 keys block contexts "block..<name>"
+  # but reports "block.<name>".
+  - CKV2_ANSIBLE_3
